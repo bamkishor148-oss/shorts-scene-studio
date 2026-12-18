@@ -1,4 +1,4 @@
-# Shorts Scene Studio 3
+# Shorts Scene Studio 4
 
 Local-first, open-source pre-production and animated rough-cut studio for short-form video. Built in plain HTML, CSS and JavaScript with no runtime dependencies or API keys.
 
@@ -48,3 +48,10 @@ Run `node --test test.cjs`. The test suite exercises the planning and project-ed
 
 ### Publish on GitHub Pages
 Upload extracted files (not the ZIP) to the repository root; in Settings > Pages choose Deploy from a branch, main, / (root). Do not upload private narration or API keys.
+
+## V4 production mode (experimental)
+
+- Browser system voice preview and build + export shortcut.
+- [Desktop production guide](production/README.md): local H.264 MP4 export, optional Piper/eSpeak narration and ComfyUI still generation.
+- AI stills receive camera motion; this is not true generative 3D video. External models are separately installed and optional.
+- Browser speech preview is not included in recordings; import an audio file or use desktop production mode for narrated video.
