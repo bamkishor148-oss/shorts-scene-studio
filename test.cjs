@@ -1,0 +1,14 @@
+const {test}=require('node:test');const a=require('node:assert/strict');const e=require('./engine.js');
+test('English / Hinglish / Hindi text is preserved',()=>{for(const s of ['Hello world. New scene.','Aasman neela hai.','आसमान नीला है। यह विज्ञान है।']){const p=e.plan(s,10);a.equal(p.scenes.map(x=>x.narration).join(' '),s);}});
+test('timing is contiguous and exact over many durations',()=>{for(let d=3;d<=180;d+=3){const p=e.plan('One sentence. Another longer scene. Final scene.',d);a.equal(p.scenes[0].startMs,0);a.equal(p.scenes.at(-1).endMs,d*1000);p.scenes.forEach((s,i)=>{a.ok(s.endMs-s.startMs>=500);if(i)a.equal(s.startMs,p.scenes[i-1].endMs);});}});
+test('invalid inputs rejected',()=>{for(const [s,d] of [['',5],['test',0],['test',Infinity],['test',181]])a.throws(()=>e.plan(s,d));a.throws(()=>e.plan('test',10,'unknown'));a.throws(()=>e.plan('x. '.repeat(100),3));});
+test('SRT format',()=>{a.equal(e.stamp(3661001),'01:01:01,001');a.equal(e.srt(e.plan('Hello',3)),'1\n00:00:00,000 --> 00:00:03,000\nHello\n');});
+test('scene boundaries',()=>{const p=e.plan('A. B.',4);a.equal(e.sceneAt(p,1999).id,1);a.equal(e.sceneAt(p,2000).id,2);a.equal(e.sceneAt(p,4000).id,2);});
+test('character continuity and aspect ratio',()=>{const p=e.plan('One. Two.',10,'stickman','Blue shirt');a.equal(p.aspectRatio,'9:16');a.ok(p.scenes.every(s=>s.prompt.includes('Blue shirt')));a.ok(e.markdown(p).includes('## Scene 2'));});
+const P=require('./project.js');
+test('import validates and strips unknown fields',()=>{const p=e.plan('First. Second.',10);p.secret='no';const q=P.validate(p);a.equal(q.version,'3.0.0');a.equal(q.secret,undefined);p.scenes[1].startMs++;a.throws(()=>P.validate(p));});
+test('retiming keeps adjacent scenes contiguous',()=>{const p=e.plan('One. Two.',10);const q=P.boundary(p,0,2700);a.equal(q.scenes[0].endMs,2700);a.equal(q.scenes[1].startMs,2700);a.notEqual(p.scenes[0].endMs,2700);a.throws(()=>P.boundary(p,0,1));});
+test('split and merge preserve words and duration',()=>{const p=e.plan('One two three four.',10);const q=P.split(p,0);a.equal(q.scenes.length,2);a.equal(q.scenes[0].endMs,5000);const r=P.merge(q,0);a.equal(r.scenes[0].narration,p.scenes[0].narration);a.equal(r.scenes[0].endMs,10000);});
+test('highlight stays within word bounds',()=>{const s=e.plan('One two three.',3).scenes[0];a.equal(P.activeWord(s,-100),0);a.equal(P.activeWord(s,1000),1);a.equal(P.activeWord(s,4000),2);});
+test('WebVTT escapes markup and includes valid timing',()=>{const p=e.plan('A < B & C',3);a.equal(P.vtt(p),'WEBVTT\n\n00:00:00.000 --> 00:00:03.000\nA &lt; B &amp; C\n');});
+test('reject imported malformed timelines and missing text',()=>{const p=e.plan('A. B.',3);for(const change of [q=>q.scenes[0].endMs=200,q=>q.scenes[0].narration='',q=>q.durationMs=180001,q=>q.scenes=[]]){const q=structuredClone(p);change(q);a.throws(()=>P.validate(q));}});
