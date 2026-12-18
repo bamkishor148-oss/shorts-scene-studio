@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),S=require('./engine.js'),P=require('./project.js');
+try{const [input,duration='35',out='studio-output',style='stickman']=process.argv.slice(2);if(!input||input==='--help'){console.log('Usage: node cli.cjs narration.txt [seconds] [output-directory] [stickman|documentary|science]');process.exit(0);}const p=P.validate(S.plan(fs.readFileSync(input,'utf8'),Number(duration),style));fs.mkdirSync(out,{recursive:true});for(const [name,data] of Object.entries({'project.json':JSON.stringify(p,null,2),'captions.srt':S.srt(p),'captions.vtt':P.vtt(p),'storyboard.md':S.markdown(p)}))fs.writeFileSync(path.join(out,name),data,{flag:'wx'});console.log(`Created ${p.scenes.length} scenes in ${out}`);}catch(e){console.error(e.message);process.exitCode=1;}
