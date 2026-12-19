@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.shortsscenestudio.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.shortsscenestudio.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName '5.0.0-alpha'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }
