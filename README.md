@@ -55,3 +55,7 @@ Upload extracted files (not the ZIP) to the repository root; in Settings > Pages
 - [Desktop production guide](production/README.md): local H.264 MP4 export, optional Piper/eSpeak narration and ComfyUI still generation.
 - AI stills receive camera motion; this is not true generative 3D video. External models are separately installed and optional.
 - Browser speech preview is not included in recordings; import an audio file or use desktop production mode for narrated video.
+
+## V5 Android companion (alpha)
+
+Native Java scene planning, procedural animation, device TTS preview and WAV export, subtitle/storyboard export, and experimental silent MP4 encoding. See [Android build instructions](android/README.md). The web and Python production workflows remain available. Audio muxing, AI motion generation and real-device verification are pending.
